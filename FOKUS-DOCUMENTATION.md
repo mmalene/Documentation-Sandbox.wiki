@@ -2076,14 +2076,221 @@ This table contains all the statistical values.  Each row in this table contains
 <br />
 <br />
 
-## 2.07 AC_SOURCE
+## 2.07 TNT_NORMAL
+This table maintains statistical information in normalised form: one row per counter instead of 200 counters in a row.  This enables simple access by report generators such as FOCUS to the statistical information.
+The data in this table is converted from the statistical table by the TNTNormal service for requested selection criteria.
+
 
 ### 2.07.1 Entity Description
+| NO.      | STA TUS | FIELD NAME        | T  | LENGTH |   | DOMAIN      | DESCRIPTION                                                                                                             | PK/ NN | FOREIGN KEY/ VALID VALUES                 | LIFE CYCLE |
+|----------|---------|-------------------|----|--------|---|-------------|-------------------------------------------------------------------------------------------------------------------------|--------|-------------------------------------------|------------|
+| 1.       |         | SYSTEM_ID         | C  | 5      |   | TNTSYSID    | Same as in Statistical_Table.                                                                                           | PK     |                                           |            |
+| 2.       |         | STATISTICAL_CODE  |  N | 5      |   | TNTSTATCD   | Statistical value code.  This code is numeric and will also identify the position of the value in the statistical table | PK     | Maximum allowed counters (currently 600). |            |
+| 3.       |         | PROGRAM_NAME      | C  | 32     |   | TNTPGMNM    | Same as in Statistical_Table.                                                                                           | PK     |                                           |            |
+| 4.       |         | SUBMARKET         | C  | 3      |   | SUBMKTCD    | SUB MARKET CODE                                                                                                         | PK     |                                           |            |
+| 5.       |         | JOB_START_DATE    | D  | 19     |   | TNTJOBSRTDT | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 6.       |         | JOB_ID            | N  | 9      |   | TNTJOBID    | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 7.       |         | GROUP_ID          | C  | 30     |   |  TNTGPID    | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 8.       |         | CYCLE_CODE        | N  | 2      |   | TNTCYCLECD  | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 9.       |         | CYCLE_ID          | N  | 6      |   | TNTCYCLEID  | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 10.      |         | FILE_ID           | N  | 9      |   | TNTFLID     | Same as in Statistical_Table                                                                                            | PK     |                                           |            |
+| 11.      |         | ROW_TYPE          | C  | 1      |   | TNTROWTP    |  Same as in Statistical_Table                                                                                           | PK     |                                           |            |
+| 12.      |         | SYS_CREATION_DATE | D  | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                        |        |                                           |            |
+| 13.      |         | SYS_UPDATE_DATE   | D  | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                        |        |                                           |            |
+| 14.      |         | OPERATOR_ID       | N  | 9      |   | OPERID      | ON-LINE OPERATOR ID                                                                                                     |        |                                           |            |
+| 15.      |         | APPLICATION_ID    | C  | 6      |   | APPLID      | APPLICATION ID                                                                                                          |        |                                           |            |
+| 16.      |         | DL_SERVICE_CODE   | C  | 5      |   | DLSRVCD     | DATA LAYER SERVICE CODE                                                                                                 |        |                                           |            |
+| 17.      |         | DL_UPDATE_STAMP   | N  | 4      |   | DLUPDSTMP   | UPDATE TIME STAMP                                                                                                       |        |                                           |            |
+| 18.      |         | MEASUREMENT_UNIT  | C  | 1      |   | TNTMEASURM  | Define the measurement unit of the counter: Money, Time or Counter.                                                     | NN     | $ - (Money)                               |            |
+|          |         |                   |    |        |   |             |                                                                                                                         |        | M - (Time)                                |            |
+|          |         |                   |    |        |   |             |                                                                                                                         |        | # - (Counter)                             |            |
+| 19.      |         | VALUE_STS         | N  | 15     | 4 | TNTSTATVAL  | STATISTICAL VALUE                                                                                                       |        |                                           |            |
+| 20.      |         | CODE_DESCRIPTION  | C  | 40     |   | TNTCODEDESC | Text that describes the counter and its purpose.                                                                        |        |                                           |            |
+
+<br />
+<br />
+
+## 2.08 TNT_LIMITS_TABLE
+This SEMI application table contains initialisations for threshold/tolerance checks of statistical values (the values can be updated by the application according to the statistical results).
+After modifying an entry in this table, the user can save the definition of the previous limits and create a new version.  The previous version is marked as not active in the ACTIVATION_FLAG field.  Any of the limits’ header data fields that are not relevant to a specific statistical code is left NULL and ignored.  The table is linked to the TNT_STATISTICAL_TABLE by its key fields.
+
+### 2.08.1 Entity Description
+
+| NO.      | STA TUS | FIELD NAME            | T | LENGTH |   | DOMAIN      | DESCRIPTION                                                                                                                                                                                                                               | PK/ NN | FOREIGN KEY/ VALID VALUES              | LIFE CYCLE |
+|----------|---------|-----------------------|---|--------|---|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|----------------------------------------|------------|
+| 1.       |         | SYSTEM_ID             | C | 5      |   | TNTSYSID    | SYSTEM ID                                                                                                                                                                                                                                 | PK     |                                        |            |
+| 2.       |         | STATISTICAL_CODE      | N | 5      |   | TNTSTATCD   | TNT STATISTICAL CODE                                                                                                                                                                                                                      | PK     |                                        |            |
+| 3.       |         | PROGRAM_NAME          | C | 32     |   | TNTPGMNM    | Program name that stored the information.                                                                                                                                                                                                 | PK     |                                        |            |
+| 4.       |         | SUBMARKET             | C | 3      |   | SUBMKTCD    | SUB MARKET CODE                                                                                                                                                                                                                           | PK     |                                        |            |
+| 5.       |         | GROUP_ID              | C | 30     |   | TNTGPID     | general grouping field                                                                                                                                                                                                                    | PK     |                                        |            |
+| 6.       |         | CYCLE_CODE            | N | 2      |   | TNTCYCLECD  | Billing cycle code.                                                                                                                                                                                                                       | PK     |                                        |            |
+| 7.       |         | VERSION_NUMBER        | N | 3      |   | TNTVERSION  | Version of the statistical limits. Enables to keep trace of limits updates.                                                                                                                                                               | PK     |                                        |            |
+| 8.       |         | VERSION_DATE          | D | 19     |   | TNTJOBSRTDT | Version creation date.                                                                                                                                                                                                                    | PK     |                                        |            |
+| 9.       |         | SYS_CREATION_DATE     | D | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                                                                                                                                          |        |                                        |            |
+| 10.      |         | SYS_UPDATE_DATE       | D | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                                                                                                                                          |        |                                        |            |
+| 11.      |         | OPERATOR_ID           | N | 9      |   | OPERID      | ON-LINE OPERATOR ID                                                                                                                                                                                                                       |        |                                        |            |
+| 12.      |         | APPLICATION_ID        | C | 6      |   | APPLID      | APPLICATION ID                                                                                                                                                                                                                            |        |                                        |            |
+| 13.      |         | DL_SERVICE_CODE       | C | 5      |   | DLSRVCD     | DATA LAYER SERVICE CODE                                                                                                                                                                                                                   |        |                                        |            |
+| 14.      |         | DL_UPDATE_STAMP       | N | 4      |   | DLUPDSTMP   | UPDATE TIME STAMP                                                                                                                                                                                                                         |        |                                        |            |
+| 15.      |         | ACTIVATION_FLAG       | C | 1      |   | YESNOIND    | Signs if the entry is active.  There is only one active set of limits for a given key field combination.                                                                                                                                  |        | Y / N                                  |            |
+| 16.      |         | CHECK_TYPE            | C | 2      |   | TNTCHECKTR  | Describes the check type to be performed.                                                                                                                                                                                                 |        | TR - Threshold;                        |            |
+|          |         |                       |   |        |   |             |                                                                                                                                                                                                                                           |        | TL - Tolerance;                        |            |
+|          |         |                       |   |        |   |             |                                                                                                                                                                                                                                           |        | NO - No check.                         |            |
+| 17.      |         | INTERMEDIATE_CHECK    | C | 1      |   | YESNOIND    | Enables/disables threshold checks at processing time.                                                                                                                                                                                     |        | Y / N                                  |            |
+| 18.      |         | RELATIVE_CHECK        | C | 1      |   | YESNOIND    | Activates a relative check. For a relative check, the limits of the checked counter are set according to another statistical value.                                                                                                       |        | Y / N                                  |            |
+| 19.      |         | RELATIVE_TO_CODE      | N | 5      |   | TNTSTATCD   | The statistical code to used by the process.                                                                                                                                                                                              |        | Must be entered if RELATIVE_CHECK='Y'. |            |
+| 20.      |         | RELATIVE_TO_VALUE     | N | 15     | 4 | TNTSTATVAL  | Statistical value used by the limits check.                                                                                                                                                                                               |        | Must be entered if RELATIVE_CHECK='Y'. |            |
+| 21.      |         | MIN_RELATIVE_QUANT    | N | 15     | 4 | TNTSTATVAL  | In case of relative check, this is the minimum value of the related statistical code.  If less, no checks will be performed.  If this value is set to zero, then the check will be done regardless of the related statistical code value. |        | Must be entered if RELATIVE_CHECK='Y'. |            |
+| 22.      |         | WARNING_MIN_THRESHOLD | N | 15     | 4 | TNTSTATVAL  | Minimum warning threshold limit.                                                                                                                                                                                                          |        |                                        |            |
+| 23.      |         | WARNING_MAX_THRESHOLD | N | 15     | 4 | TNTSTATVAL  | Threshold maximum value for warning severity.                                                                                                                                                                                             |        |                                        |            |
+| 24.      |         | ERROR_MIN_THRESHOLD   | N | 15     | 4 | TNTSTATVAL  | Threshold minimum value for error severity.                                                                                                                                                                                               |        |                                        |            |
+| 25.      |         | ERROR_MAX_THRESHOLD   | N | 15     | 4 | TNTSTATVAL  | Threshold maximum value for error severity.                                                                                                                                                                                               |        |                                        |            |
+| 26.      |         | REFERENCE_VALUE       | N | 15     | 4 | TNTREFVAL   | Reference value for deviation calculations.  If NUMBER_OF_MONTH > 0, then the reference value will be calculated automatically from the statistical data.                                                                                 |        |                                        |            |
+| 27.      |         | NUMBER_OF_MONTH       | N | 3      |   | TNTNOMONTH  | Number of month to take into account when calculating the reference value.  If zero, the reference value is set manually by the user.                                                                                                     |        |                                        |            |
+| 28.      |         | LAST_REF_UPDATE_DATE  | D | 19     |   | TNTJOBSRTDT | The date of the last automatic system update of the reference value.  This is an internal field for the TNT routines.                                                                                                                     |        |                                        |            |
+| 29.      |         | WARNING_MIN_TOLERANCE | N | 7      | 4 | TNTTOLLIMIT | Minimum tolerance warning limit.  Described as percentage of the reference value                                                                                                                                                          |        |                                        |            |
+| 30.      |         | WARNING_MAX_TOLERANCE | N | 7      | 4 | TNTTOLLIMIT | Maximum tolerance warning limit.  Described as percentage of the reference value.                                                                                                                                                         |        |                                        |            |
+| 31.      |         | ERROR_MIN_TOLERANCE   | N | 7      | 4 | TNTTOLLIMIT | Minimum tolerance error limit.  Described as percentage of the reference value.                                                                                                                                                           |        |                                        |            |
+| 32.      |         | ERROR_MAX_TOLERANCE   | N | 7      | 4 | TNTTOLLIMIT | Maximum tolerance error limit.  Described as percentage of the reference value.                                                                                                                                                           |        |                                        |            |
 
 
 <br />
 <br />
 
-## 2.07 AC_SOURCE
+## 2.09 SMS_ERRORS
+This table contains a list of errors(messages) which different application sent to an operator.  All Error codes (ERROR_CODE) are characterised by thresholds and the operator group responsible for this error.
 
-### 2.07.1 Entity Description
+### 2.09.1 Entity Description
+| NO.      | STA TUS | FIELD NAME        | T | LENGTH |   | DOMAIN    | DESCRIPTION                                                                                                                                   | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|----------|---------|-------------------|---|--------|---|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------|---------------------------|------------|
+| 1.       |         | ERROR_CODE        | C | 9      |   | USERRCD   | The error code that was detected.                                                                                                             | PK     |                           |            |
+| 2.       |         | SYS_CREATION_DATE | D | 14     |   | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                                              |        |                           |            |
+| 3.       |         | SYS_UPDATE_DATE   | D | 14     |   | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                                              |        |                           |            |
+| 4.       |         | OPERATOR_ID       | N | 9      |   | OPERID    | ON-LINE OPERATOR ID                                                                                                                           |        |                           |            |
+| 5.       |         | APPLICATION_ID    | C | 6      |   | APPLID    | APPLICATION ID                                                                                                                                |        |                           |            |
+| 6.       |         | DL_SERVICE_CODE   | C | 5      |   | DLSRVCD   | DATA LAYER SERVICE CODE                                                                                                                       |        |                           |            |
+| 7.       |         | DL_UPDATE_STAMP   | N | 4      |   | DLUPDSTMP | UPDATE TIME STAMP                                                                                                                             |        |                           |            |
+| 8.       |         | SEND_SMS_IND      | C | 1      |   | YESNOIND  | Indicates whether SMS message must be sent or not.                                                                                            | NN     | Y-Send SMS                |            |
+|          |         |                   |   |        |   |           |                                                                                                                                               |        | N-Don’t send SMS          |            |
+| 9.       |         | MIN_ERROR_LIMIT   | N | 9      |   | COUNTER   | If population is more than value of this field, an SMS message must be sent.                                                                  | NN     |                           |            |
+| 10.      |         | MIN_ERROR_PERCENT | N | 5      | 2 | PCT       | If percent of exceptions more than value of this field, an SMS message must be sent.                                                          | NN     |                           |            |
+| 11.      |         | MAX_NO_SEQ_MSG    | N | 9      |   | COUNTER   | The number of initial sequential messages that will be sent without filtering.                                                                | NN     |                           |            |
+| 12.      |         | MIN_TIME_PERIOD   | N | 9      |   | COUNTER   | Minimum time period (in minutes) between two continuous messages if system receives more than MAX_NO_SEQ_MSG messages in specific BATCH_DATE. | NN     |                           |            |
+| 13.      |         | ERROR_GROUP       | C | 4      |   | ERRGRPCD  | Error group (see corresponding table)                                                                                                         | NN     |                           |            |
+| 14.      |         | SMS_MSG_TEXT      | C | 20     |   | SMSTEXT   | The text that will sent to an operator.                                                                                                       | NN     |                           |            |
+| 15.      |         | ERROR_DESCRIPTION | C | 30     |   | DESC30    | Error description                                                                                                                             |        |                           |            |
+
+<br />
+<br />
+
+## 2.10 SMS_ERRORS_SENT
+This table saves Last Sent SMS Message Date and a number of sent SMS messages in order to avoid sending numerous copies of the same messages for a specific ERROR_CODE during a logical date.  This table will be truncated every day as part of the MPS EOD process.
+
+### 2.10.1 Entity Description
+
+| NO.        | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN    | DESCRIPTION                                        | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|------------|---------|-------------------|---|--------|--|-----------|----------------------------------------------------|--------|---------------------------|------------|
+| 1.         |         | ERROR_CODE        | C | 9      |  |           | The error code that was detected.                  | PK     |                           |            |
+| 2.         |         | SMS_OPER_ID       | C | 6      |  | SMSOPID   | The operator id                                    | PK     |                           |            |
+| 3.         |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                   |        |                           |            |
+| 4.         |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                   |        |                           |            |
+| 5.         |         | OPERATOR_ID       | N | 9      |  | OPERID    | ON-LINE OPERATOR ID                                |        |                           |            |
+| 6.         |         | APPLICATION_ID    | C | 6      |  | APPLID    | APPLICATION ID                                     |        |                           |            |
+| 7.         |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD   | DATA LAYER SERVICE CODE                            |        |                           |            |
+| 8.         |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP | UPDATE TIME STAMP                                  |        |                           |            |
+| 9.         |         | NUM_OF_SENT_MSG   | N | 9      |  | COUNTER   | A number of SMS messages sent during logical date. | NN     |                           |            |
+| 10.        |         | LAST_MSG_DATE     | D | 14     |  | DATETIME  | Date when the last SMS message was sent.           | NN     |                           |            |
+
+<br />
+<br />
+
+## 2.11 DUTY_OPERATOR
+To define a duty operator for each error group. This table will be cleaned up every day as part of MPS EOD process. 
+
+### 2.11.1 Entity Description
+| NO.        | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN    | DESCRIPTION                           | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|------------|---------|-------------------|---|--------|--|-----------|---------------------------------------|--------|---------------------------|------------|
+| 1.         |         | ERROR_GROUP       | C | 4      |  | ERRGRPCD  | Error group (See corresponding table) | PK     |                           |            |
+| 2.         |         | EFFECTIVE_DATE    | D | 14     |  | DATETIME  | Start date duty period                | PK     |                           |            |
+| 3.         |         | EXPIRATION_DATE   | D | 14     |  | DATETIME  | End date duty period                  | PK     |                           |            |
+| 4.         |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)      |        |                           |            |
+| 5.         |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)      |        |                           |            |
+| 6.         |         | OPERATOR_ID       | N | 9      |  | OPERID    | ON-LINE OPERATOR ID                   |        |                           |            |
+| 7.         |         | APPLICATION_ID    | C | 6      |  | APPLID    | APPLICATION ID                        |        |                           |            |
+| 8.         |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD   | DATA LAYER SERVICE CODE               |        |                           |            |
+| 9.         |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP | UPDATE TIME STAMP                     |        |                           |            |
+| 10.        |         | SMS_OPER_ID       | C | 6      |  | SMSOPID   | The operator id                       | NN     |                           |            |
+
+
+<br />
+<br />
+
+## 2.12 SMS_OPERATOR_LIST
+This table holds the Name and Address of each available operator.  The e-mail address is used by the SMS machine.
+
+
+### 2.12.1 Entity Description
+| NO.        | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN    | DESCRIPTION                             | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|------------|---------|-------------------|---|--------|--|-----------|-----------------------------------------|--------|---------------------------|------------|
+| 1.         |         | SMS_OPER_ID       | C | 6      |  | SMSOPID   | The operator id                         | PK     |                           |            |
+| 2.         |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)        |        |                           |            |
+| 3.         |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)        |        |                           |            |
+| 4.         |         | APPLICATION_ID    | C | 6      |  | APPLID    | APPLICATION ID                          |        |                           |            |
+| 5.         |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD   | DATA LAYER SERVICE CODE                 |        |                           |            |
+| 6.         |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP | UPDATE TIME STAMP                       |        |                           |            |
+| 7.         |         | FULL_NAME         | C | 60     |  | NMFULL    | The operator’s full name                | NN     |                           |            |
+| 8.         |         | E_MAIL_ADDRESS    | V | 80     |  | EMAILADDR | An operator e-mail-address              | NN     |                           |            |
+| 9.         |         | DISPLAY_ID        | C | 20     |  | DISPID    | An operator Display ID                  |        |                           |            |
+| 10.        |         | DESCRIPRION       | C | 30     |  | DESC30    | Description of operator’s specification |        |                           |            |
+
+
+<br />
+<br />
+
+## 2.13 ERROR_GROUP_LIST
+This table describes all available error groups.  The error group is the set of errors that belong to a specific application (e.g., Billing, UP, MAF, etc.)
+### 2.13.1 Entity Description
+
+| NO.        | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN    | DESCRIPTION                                             | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|------------|---------|-------------------|---|--------|--|-----------|---------------------------------------------------------|--------|---------------------------|------------|
+| 1.         |         | ERROR_GROUP       | C | 4      |  | ERRGRPCD  | Error group Code                                        | PK     |                           |            |
+| 2.         |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                        |        |                           |            |
+| 3.         |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)                        |        |                           |            |
+| 4.         |         | OPERATOR_ID       | N | 9      |  | OPERID    | ON-LINE OPERATOR ID                                     |        |                           |            |
+| 5.         |         | APPLICATION_ID    | C | 6      |  | APPLID    | APPLICATION ID                                          |        |                           |            |
+| 6.         |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD   | DATA LAYER SERVICE CODE                                 |        |                           |            |
+| 7.         |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP | UPDATE TIME STAMP                                       |        |                           |            |
+| 8.         |         | SMS_MSG_TEXT      | C | 20     |  | SMSMSTXT  | A default SMS message text will be sent to an operator. | NN     |                           |            |
+| 9.         |         | GROUP_DESCRIPTION | C | 30     |  | DESC30    | Error group description                                 |        |                           |            |
+
+
+<br />
+<br />
+
+## 2.14 SMS_MESSAGE
+This table contains input data for the SMS message “sender”.  The table will be cleaned up every day as part of the MPS EOD process.
+### 2.14.1 Entity Description
+| NO.        | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN    | DESCRIPTION                                | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|------------|---------|-------------------|---|--------|--|-----------|--------------------------------------------|--------|---------------------------|------------|
+| 1.         |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)           |        |                           |            |
+| 2.         |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX | DATE AND TIME (YYYYMMDDHH24MISS)           |        |                           |            |
+| 3.         |         | OPERATOR_ID       | N | 9      |  | OPERID    | ON-LINE OPERATOR ID                        |        |                           |            |
+| 4.         |         | APPLICATION_ID    | C | 6      |  | APPLID    | APPLICATION ID                             |        |                           |            |
+| 5.         |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD   | DATA LAYER SERVICE CODE                    |        |                           |            |
+| 6.         |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP | UPDATE TIME STAMP                          |        |                           |            |
+| 7.         |         | SMS_MSG_STS       | C | 1      |  | SMMSGSTS  | SMS message status                         | NN     | N-New                     |            |
+|            |         |                   |   |        |  |           |                                            |        | S-Sent                    |            |
+|            |         |                   |   |        |  |           |                                            |        | C-Cancelled               |            |
+| 8.         |         | SMS_MSG_TEXT      | C | 20     |  | SMSMSTXT  | A SMS message text from SMS ERRORS         | NN     |                           |            |
+| 9.         |         | E_MAIL_ADDRESS    | V | 80     |  | EMAILADDR | An operator e-mail-address from SMS ERRORS | NN     |                           |            |
+| 10.        |         | DISPLAY_ID        | C | 20     |  | DISPID    | X-Windows  Display ID                      |        |                           |            |
+
+
+
+
+<br />
+<br />
+
+## 2.14 AC_SOURCE
+
+### 2.14.1 Entity Description
