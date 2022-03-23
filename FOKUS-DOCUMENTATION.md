@@ -1993,8 +1993,91 @@ The Processing Accounting control table performs the following functions:
 <br />
 <br />
 
-## 2.05 AC_SOURCE
+## 2.05 TNT_STATISTICAL_CODES
+This is the configuration table for statistical codes.  Each row in this table contains details of one statistical value.  The statistical code points to the position of the counter in the TNT_STATISTICAL_TABLE table.  Each row in the table contains up to 200 counters. Each set of counters can have up to 600 counters, so one set can be spread on multiple rows.  The position of the counter is defined by two values:
+- 42	Row number:	Defines the row number of a counter set.
+
+
+  Row number = (STATISTICAL_CODE / 200) + 1
+
+
+
+- 43	position:	Defines the name (VALUE_XXX) of the column.
+
+
+  position = STATISTICAL_CODE - (200 × (row number - 1))
+
+
+For example, if statistical code = 205, then
+
+
+Row number = 2.
+
+
+position = 5 (column name is VALUE_005).
 
 ### 2.05.1 Entity Description
+| NO.      | STA TUS | FIELD NAME        | T | LENGTH |  | DOMAIN      | DESCRIPTION                                                                                                            | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|----------|---------|-------------------|---|--------|--|-------------|------------------------------------------------------------------------------------------------------------------------|--------|---------------------------|------------|
+| 1.       |         | SYSTEM_ID         | C | 5      |  | TNTSYSID    | Identifies the different systems (MPS, BILL, AR).                                                                      | PK     |                           |            |
+| 2.       |         | STATISTICAL_CODE  | N | 5      |  | TNTSTATCD   | Statistical value code.  This code is numeric, and also identifies the position of the value in the statistical table. | PK     |                           |            |
+| 3.       |         | SYS_CREATION_DATE | D | 14     |  | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                       |        |                           |            |
+| 4.       |         | SYS_UPDATE_DATE   | D | 14     |  | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)                                                                                       |        |                           |            |
+| 5.       |         | OPERATOR_ID       | N | 9      |  | OPERID      | ON-LINE OPERATOR ID                                                                                                    |        |                           |            |
+| 6.       |         | APPLICATION_ID    | C | 6      |  | APPLID      | APPLICATION ID                                                                                                         |        |                           |            |
+| 7.       |         | DL_SERVICE_CODE   | C | 5      |  | DLSRVCD     | DATA LAYER SERVICE CODE                                                                                                |        |                           |            |
+| 8.       |         | DL_UPDATE_STAMP   | N | 4      |  | DLUPDSTMP   | UPDATE TIME STAMP                                                                                                      |        |                           |            |
+| 9.       |         | MEASUREMENT_UNIT  | C | 1      |  | TNTMEASURM  | Defines the measurement unit of the counter: Money, Time or Counter.                                                   | NN     | $ Money                   |            |
+|          |         |                   |   |        |  |             |                                                                                                                        |        | M Time                    |            |
+|          |         |                   |   |        |  |             |                                                                                                                        |        | # Counter                 |            |
+| 10.      |         | CODE_DESCRIPTION  | C | 40     |  | TNTCODEDESC | Text that describes the counter and its purpose.                                                                       |        |                           |            |
+| 11.      |         | PROGRAM_NAME      | C | 32     |  | TNTPGMNM    | The name of the program for using this code.                                                                           |        |                           |            |
+
+<br />
+<br />
+
+## 2.06 TNT_STATISTICAL_TABLE
+This table contains all the statistical values.  Each row in this table contains header data fields that describe the meaning of the statistical values, and a set of 200 values.  If more then 200 values per key are needed, multiple rows are created.
+
+
+### 2.06.1 Entity Description
+
+| NO.      | STA TUS | FIELD NAME        | T | LENGTH |   | DOMAIN      | DESCRIPTION                                    | PK/ NN | FOREIGN KEY/ VALID VALUES | LIFE CYCLE |
+|----------|---------|-------------------|---|--------|---|-------------|------------------------------------------------|--------|---------------------------|------------|
+| 1.       |         | SYSTEM_ID         | C | 5      |   | TNTSYSID    | SYSTEM ID                                      | PK     |                           |            |
+| 2.       |         | PROGRAM_NAME      | C | 32     |   | TNTPGMNM    | Name of program that stored the information.   | PK     |                           |            |
+| 3.       |         | SUBMARKET         | C | 3      |   | SUBMKTCD    | SUB MARKET CODE                                | PK     |                           |            |
+| 4.       |         | JOB_START_DATE    | D | 19     |   | TNTJOBSRTDT | Date and time of the process.                  | PK     |                           |            |
+| 5.       |         | JOB_ID            | N | 9      |   | TNTJOBID    | UNIX PID of the process.                       | PK     |                           |            |
+| 6.       |         | GROUP_ID          | C | 30     |   | TNTGPID     | General grouping field                         | PK     |                           |            |
+| 7.       |         | CYCLE_CODE        | N | 2      |   | TNTCYCLECD  | Billing cycle code.                            | PK     |                           |            |
+| 8.       |         | CYCLE_ID          | N | 6      |   | TNTCYCLEID  | Cycle ID in MMYYYY format.                     | PK     |                           |            |
+| 9.       |         | FILE_ID           | N | 9      |   | TNTFLID     | File ID for statistics that are kept per file. | PK     |                           |            |
+| 10.      |         | ROW_NUMBER        | N | 3      |   | TNTVERSION  | Number of rows for a given set of counters.    | PK     |                           |            |
+| 11.      |         | ROW_TYPE          | C | 1      |   | TNTROWTP    | Type of row.                                   | NN     | 'R'egular                 |            |
+|          |         |                   |   |        |   |             |                                                |        | ‘C’ollapsed               |            |
+|          |         |                   |   |        |   |             |                                                |        | 'S'umup                   |            |
+| 12.      |         | SYS_CREATION_DATE | D | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)               |        |                           |            |
+| 13.      |         | SYS_UPDATE_DATE   | D | 14     |   | DATETIMEX   | DATE AND TIME (YYYYMMDDHH24MISS)               |        |                           |            |
+| 14.      |         | OPERATOR_ID       | N | 9      |   | OPERID      | ON-LINE OPERATOR ID                            |        |                           |            |
+| 15.      |         | APPLICATION_ID    | C | 6      |   | APPLID      | APPLICATION ID                                 |        |                           |            |
+| 16.      |         | DL_SERVICE_CODE   | C | 5      |   | DLSRVCD     | DATA LAYER SERVICE CODE                        |        |                           |            |
+| 17.      |         | DL_UPDATE_STAMP   | N | 4      |   | DLUPDSTMP   | UPDATE TIME STAMP                              |        |                           |            |
+| 18.      |         | VALUE_001         | N | 15     | 4 | TNTSTATVAL  | STATISTICAL VALUE                              |        |                           |            |
+| 19.      |         | VALUE_002         | N | 15     | 4 | TNTSTATVAL  | STATISTICAL VALUE                              |        |                           |            |
+| 20.      |         | VALUE_003         | N | 15     | 4 | TNTSTATVAL  | STATISTICAL VALUE                              |        |                           |            |
+| 21.      |         | .                 | “ | “      | “ | “           | “                                              |        |                           |            |
+|          |         | .                 |   |        |   |             |                                                |        |                           |            |
+|          |         | .                 |   |        |   |             |                                                |        |                           |            |
+|          |         |                   |   |        |   |             |                                                |        |                           |            |
+| 22.      |         | VALUE_200         | N | 15     | 4 | TNTSTATVAL  | STATISTICAL VALUE                              |        |                           |            |
+| 23.      |         | BALANCE_DATE      | D | 8      |   | DATE        | DATE (YYYYMMDD)                                |        |                           |            |
+
+<br />
+<br />
+
+## 2.07 AC_SOURCE
+
+### 2.07.1 Entity Description
 
 
